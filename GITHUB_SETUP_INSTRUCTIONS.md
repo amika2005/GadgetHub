@@ -21,9 +21,9 @@
 
 After creating the repository, GitHub will show you a page with instructions. Follow these steps:
 
-1. **Open Command Prompt** or **PowerShell** in the GadgetHub_Bishmi folder:
+1. **Open Command Prompt** or **PowerShell** in the GadgetHub folder:
    ```bash
-   cd C:\Users\user\Downloads\GadgetHub\GadgetHub_Bishmi
+   cd C:\Users\user\Downloads\GadgetHub
    ```
 
 2. **Add the remote repository** (replace `YOUR_USERNAME` with `amika2005`):
@@ -102,7 +102,7 @@ After successfully pushing to GitHub:
 
 ```bash
 # Navigate to project
-cd C:\Users\user\Downloads\GadgetHub\GadgetHub_Bishmi
+cd C:\Users\user\Downloads\GadgetHub
 
 # Add remote
 git remote add origin https://github.com/amika2005/GadgetHub.git
