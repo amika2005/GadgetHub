@@ -1,0 +1,336 @@
+﻿@using GadgetHub.Customer.Controllers
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Welcome to The Gadget Hub";
+}
+
+<!-- Hero Section -->
+<section class="hero-section bg-secondary text-white py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Welcome to The Gadget Hub</h1>
+                <p class="lead mb-4">Discover the latest gadgets and technology at unbeatable prices. We work with top distributors to bring you the best deals on cutting-edge devices.</p>
+                <div class="d-flex gap-3">
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-light btn-lg">
+                        <i class="fas fa-shopping-bag me-2"></i>Shop Now
+                    </a>
+                    <a href="#about" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-info-circle me-2"></i>Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-mobile-alt display-1 opacity-75"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section py-4 mb-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <i class="fas fa-box text-secondary fs-1 mb-3"></i>
+                        <h4 class="fw-bold">@Model.TotalProducts+</h4>
+                        <p class="text-muted mb-0">Products Available</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <i class="fas fa-truck text-success fs-1 mb-3"></i>
+                        <h4 class="fw-bold">3</h4>
+                        <p class="text-muted mb-0">Trusted Distributors</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <i class="fas fa-clock text-warning fs-1 mb-3"></i>
+                        <h4 class="fw-bold">24/7</h4>
+                        <p class="text-muted mb-0">Customer Support</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <i class="fas fa-shield-alt text-info fs-1 mb-3"></i>
+                        <h4 class="fw-bold">100%</h4>
+                        <p class="text-muted mb-0">Secure Shopping</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+@if (Model.FeaturedProducts.Any())
+{
+    <section class="featured-products py-5 mb-5">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12 text-center">
+                    <h2 class="fw-bold mb-3">Featured Products</h2>
+                    <p class="text-muted">Check out our latest and most popular gadgets</p>
+                </div>
+            </div>
+            <div class="row">
+                @foreach (var product in Model.FeaturedProducts)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                        <div class="card h-100 shadow-sm border-0 product-card">
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" alt="@product.Name" class="img-fluid" style="max-height: 180px; max-width: 100%;">
+                                }
+                                else
+                                {
+                                    <i class="fas fa-image text-muted fs-1"></i>
+                                }
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title fw-bold">@product.Name</h6>
+                                <p class="card-text text-muted small flex-grow-1">@product.Description</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-secondary">@product.Category</span>
+                                    <span class="fw-bold text-secondary">$@product.BasePrice.ToString("F2")</span>
+                                </div>
+                                <div class="mt-3">
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="btn btn-secondary btn-sm w-100">
+                                        <i class="fas fa-eye me-1"></i>View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-4">
+                <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-arrow-right me-2"></i>View All Products
+                </a>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Categories Section -->
+@if (Model.Categories.Any())
+{
+    <section class="categories-section py-5 bg-light">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12 text-center">
+                    <h2 class="fw-bold mb-3">Shop by Category</h2>
+                    <p class="text-muted">Find exactly what you're looking for</p>
+                </div>
+            </div>
+            <div class="row">
+                @foreach (var category in Model.Categories)
+                {
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                        <a asp-controller="Products" asp-action="Category" asp-route-category="@category" class="text-decoration-none">
+                            <div class="card border-0 shadow-sm text-center category-card h-100">
+                                <div class="card-body">
+                                    <i class="fas fa-tag text-secondary fs-2 mb-3"></i>
+                                    <h6 class="card-title fw-bold text-dark">@category</h6>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- How It Works Section -->
+<section class="how-it-works py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="fw-bold mb-3">How It Works</h2>
+                <p class="text-muted">Simple steps to get the best deals on gadgets</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 text-center mb-4">
+                <div class="step-icon bg-secondary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="fs-3 fw-bold">1</span>
+                </div>
+                <h5 class="fw-bold">Browse Products</h5>
+                <p class="text-muted">Explore our wide range of gadgets and find what you need</p>
+            </div>
+            <div class="col-md-3 text-center mb-4">
+                <div class="step-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="fs-3 fw-bold">2</span>
+                </div>
+                <h5 class="fw-bold">Place Order</h5>
+                <p class="text-muted">Add items to cart and complete your order with ease</p>
+            </div>
+            <div class="col-md-3 text-center mb-4">
+                <div class="step-icon bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="fs-3 fw-bold">3</span>
+                </div>
+                <h5 class="fw-bold">Get Quotes</h5>
+                <p class="text-muted">We get quotes from multiple distributors for the best price</p>
+            </div>
+            <div class="col-md-3 text-center mb-4">
+                <div class="step-icon bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="fs-3 fw-bold">4</span>
+                </div>
+                <h5 class="fw-bold">Fast Delivery</h5>
+                <p class="text-muted">Receive your gadgets quickly from our trusted partners</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="about-section py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2 class="fw-bold mb-4">About The Gadget Hub</h2>
+                <p class="lead mb-4">We are your trusted partner in finding the best deals on the latest technology and gadgets.</p>
+                <p class="mb-4">At The Gadget Hub, we connect you with top-tier distributors to ensure you get the best prices on premium electronics. Our platform makes it easy to compare prices and find exactly what you're looking for.</p>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <span>Best Price Guarantee</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <span>Quality Assurance</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <span>Fast Delivery</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <span>24/7 Support</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-store fa-5x text-secondary opacity-75"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="contact-section py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="fw-bold mb-3">Contact Us</h2>
+                <p class="text-muted">Get in touch with our team for any questions or support</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-envelope fa-3x text-secondary mb-3"></i>
+                        <h5 class="fw-bold">Email Support</h5>
+                        <p class="text-muted">info@gadgethub.com</p>
+                        <p class="text-muted">support@gadgethub.com</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-phone fa-3x text-secondary mb-3"></i>
+                        <h5 class="fw-bold">Phone Support</h5>
+                        <p class="text-muted">+1 (555) 123-4567</p>
+                        <p class="text-muted">Mon-Fri: 9AM-6PM</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-map-marker-alt fa-3x text-secondary mb-3"></i>
+                        <h5 class="fw-bold">Office Location</h5>
+                        <p class="text-muted">123 Tech Street</p>
+                        <p class="text-muted">Digital City, DC 12345</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-5">
+            <div class="col-lg-8 mx-auto">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-4">Send us a Message</h5>
+                        <form>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Name</label>
+                                    <input type="text" class="form-control" placeholder="Your Name">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" placeholder="your@email.com">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Subject</label>
+                                <input type="text" class="form-control" placeholder="How can we help?">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Message</label>
+                                <textarea class="form-control" rows="4" placeholder="Tell us more about your inquiry..."></textarea>
+                            </div>
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-secondary">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-3px);
+    transition: transform 0.3s ease;
+}
+
+.step-icon {
+    font-size: 2rem;
+}
+</style>

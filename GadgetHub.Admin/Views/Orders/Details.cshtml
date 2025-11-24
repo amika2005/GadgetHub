@@ -1,0 +1,217 @@
+@model GadgetHub.Shared.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Order Details</h1>
+            <p class="text-muted">Order #@Model.OrderNumber</p>
+        </div>
+        <div>
+            @if (Model.Status == GadgetHub.Shared.Models.OrderStatus.PendingQuotation)
+            {
+                <form asp-action="SendQuotationRequest" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-info me-2" onclick="return confirm('Send quotation request to all distributors?')">
+                        <i class="fas fa-paper-plane me-2"></i>Send to Distributors
+                    </button>
+                </form>
+            }
+            @if (Model.Status == GadgetHub.Shared.Models.OrderStatus.QuotationSent)
+            {
+                <a asp-action="CompareQuotations" asp-route-id="@Model.Id" class="btn btn-success me-2">
+                    <i class="fas fa-balance-scale me-2"></i>Compare Quotations
+                </a>
+            }
+            @if (Model.Status == GadgetHub.Shared.Models.OrderStatus.Confirmed)
+            {
+                <form asp-action="ConfirmOrder" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary me-2" onclick="return confirm('Confirm order and mark as shipped?')">
+                        <i class="fas fa-shipping-fast me-2"></i>Confirm & Ship
+                    </button>
+                </form>
+            }
+            @if (Model.Status == GadgetHub.Shared.Models.OrderStatus.Shipped)
+            {
+                <form asp-action="DeliverOrder" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-success me-2" onclick="return confirm('Mark order as delivered?')">
+                        <i class="fas fa-check-circle me-2"></i>Mark Delivered
+                    </button>
+                </form>
+            }
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning me-2">
+                <i class="fas fa-edit me-2"></i>Edit Order
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to List
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Order Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Order Details</h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Order Number:</strong></td>
+                                    <td>@Model.OrderNumber</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status:</strong></td>
+                                    <td>
+                                        @{
+                                            var statusClass = Model.Status switch
+                                            {
+                                                GadgetHub.Shared.Models.OrderStatus.Pending => "badge bg-warning",
+                                                GadgetHub.Shared.Models.OrderStatus.PendingQuotation => "badge bg-info",
+                                                GadgetHub.Shared.Models.OrderStatus.QuotationSent => "badge bg-primary",
+                                                GadgetHub.Shared.Models.OrderStatus.QuotationReceived => "badge bg-info",
+                                                GadgetHub.Shared.Models.OrderStatus.Placed => "badge bg-secondary",
+                                                GadgetHub.Shared.Models.OrderStatus.Confirmed => "badge bg-success",
+                                                GadgetHub.Shared.Models.OrderStatus.Shipped => "badge bg-primary",
+                                                GadgetHub.Shared.Models.OrderStatus.Delivered => "badge bg-success",
+                                                GadgetHub.Shared.Models.OrderStatus.Cancelled => "badge bg-danger",
+                                                _ => "badge bg-secondary"
+                                            };
+                                        }
+                                        <span class="@statusClass">@Model.StatusString</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Amount:</strong></td>
+                                    <td><strong>$@Model.TotalAmount.ToString("N2")</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Created:</strong></td>
+                                    <td>@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Updated:</strong></td>
+                                    <td>@Model.UpdatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Notes</h6>
+                            <p class="text-muted">@(string.IsNullOrEmpty(Model.Notes) ? "No notes available" : Model.Notes)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.OrderItems.Any())
+            {
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Order Items</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Category</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Price</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderItems)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <strong>@item.Product?.Name</strong>
+                                                    <br>
+                                                    <small class="text-muted">@item.Product?.Brand</small>
+                                                </div>
+                                            </td>
+                                            <td>@item.Product?.Category</td>
+                                            <td>@item.Quantity</td>
+                                            <td>$@item.UnitPrice.ToString("N2")</td>
+                                            <td><strong>$@((item.Quantity * item.UnitPrice).ToString("N2"))</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Customer Information</h6>
+                </div>
+                <div class="card-body">
+                    <h6 class="fw-bold">@Model.Customer?.FullName</h6>
+                    <p class="text-muted mb-2">@Model.Customer?.Email</p>
+                    <p class="text-muted mb-0">@Model.Customer?.Phone</p>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Distributor Information</h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.Distributor != null)
+                    {
+                        <h6 class="fw-bold">@Model.Distributor.Name</h6>
+                        <p class="text-muted mb-2">@Model.Distributor.Email</p>
+                        <p class="text-muted mb-0">@Model.Distributor.Phone</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No distributor assigned yet</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-hide alerts after 5 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            var bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+});
+</script> 

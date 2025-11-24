@@ -1,0 +1,221 @@
+@using GadgetHub.Shared.DTOs
+@model List<ProductDto>
+@{
+    ViewData["Title"] = "Products";
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+    var brands = ViewBag.Brands as List<string> ?? new List<string>();
+    var selectedCategory = ViewBag.SelectedCategory as string;
+    var selectedBrand = ViewBag.SelectedBrand as string;
+    var searchTerm = ViewBag.SearchTerm as string;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filters</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Search -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Search Products</label>
+                        <form asp-action="Index" method="get">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="search" value="@searchTerm" placeholder="Search products...">
+                                <input type="hidden" name="category" value="@selectedCategory" />
+                                <input type="hidden" name="brand" value="@selectedBrand" />
+                                <button class="btn btn-outline-primary" type="submit">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Categories -->
+                    @if (categories.Any())
+                    {
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Categories</label>
+                            <div class="list-group">
+                                <a asp-action="Index" asp-route-brand="@selectedBrand" asp-route-search="@searchTerm" 
+                                   class="list-group-item list-group-item-action @(string.IsNullOrEmpty(selectedCategory) ? "active" : "")">
+                                    All Categories
+                                </a>
+                                @foreach (var category in categories)
+                                {
+                                    <a asp-action="Index" asp-route-category="@category" asp-route-brand="@selectedBrand" asp-route-search="@searchTerm"
+                                       class="list-group-item list-group-item-action @(selectedCategory == category ? "active" : "")">
+                                        @category
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Brands -->
+                    @if (brands.Any())
+                    {
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Brands</label>
+                            <div class="list-group">
+                                <a asp-action="Index" asp-route-category="@selectedCategory" asp-route-search="@searchTerm"
+                                   class="list-group-item list-group-item-action @(string.IsNullOrEmpty(selectedBrand) ? "active" : "")">
+                                    All Brands
+                                </a>
+                                @foreach (var brand in brands)
+                                {
+                                    <a asp-action="Index" asp-route-category="@selectedCategory" asp-route-brand="@brand" asp-route-search="@searchTerm"
+                                       class="list-group-item list-group-item-action @(selectedBrand == brand ? "active" : "")">
+                                        @brand
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Clear Filters -->
+                    @if (!string.IsNullOrEmpty(selectedCategory) || !string.IsNullOrEmpty(selectedBrand) || !string.IsNullOrEmpty(searchTerm))
+                    {
+                        <div class="d-grid">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Clear All Filters
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9 col-md-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Products</h2>
+                    <p class="text-muted mb-0">
+                        @if (Model.Any())
+                        {
+                            <span>Showing @Model.Count products</span>
+                            @if (!string.IsNullOrEmpty(selectedCategory))
+                            {
+                                <span>in <strong>@selectedCategory</strong></span>
+                            }
+                            @if (!string.IsNullOrEmpty(selectedBrand))
+                            {
+                                <span>from <strong>@selectedBrand</strong></span>
+                            }
+                            @if (!string.IsNullOrEmpty(searchTerm))
+                            {
+                                <span>matching "<strong>@searchTerm</strong>"</span>
+                            }
+                        }
+                        else
+                        {
+                            <span>No products found</span>
+                        }
+                    </p>
+                </div>
+            </div>
+
+            <!-- Products -->
+            @if (Model.Any())
+            {
+                <div class="row">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+                            <div class="card h-100 shadow-sm border-0 product-card">
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                    {
+                                        <img src="@product.ImageUrl" alt="@product.Name" class="img-fluid" style="max-height: 230px; max-width: 100%;">
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-image text-muted" style="font-size: 4rem;"></i>
+                                    }
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="badge bg-primary">@product.Category</span>
+                                        <span class="badge bg-secondary">@product.Brand</span>
+                                    </div>
+                                    <h5 class="card-title fw-bold">@product.Name</h5>
+                                    <p class="card-text text-muted flex-grow-1">
+                                        @if (product.Description.Length > 100)
+                                        {
+                                            @(product.Description.Substring(0, 100) + "...")
+                                        }
+                                        else
+                                        {
+                                            @product.Description
+                                        }
+                                    </p>
+                                    <div class="mt-auto">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <span class="h4 text-primary fw-bold mb-0">$@product.BasePrice.ToString("F2")</span>
+                                            <small class="text-muted">Base Price</small>
+                                        </div>
+                                        <div class="d-grid gap-2">
+                                            <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-primary">
+                                                <i class="fas fa-eye me-2"></i>View Details
+                                            </a>
+                                            <form asp-controller="Products" asp-action="AddToCart" method="post" class="d-inline">
+                                                <input type="hidden" name="productId" value="@product.Id" />
+                                                <input type="hidden" name="quantity" value="1" />
+                                                <button type="submit" class="btn btn-outline-success w-100">
+                                                    <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-search text-muted" style="font-size: 4rem;"></i>
+                    <h3 class="mt-3 text-muted">No Products Found</h3>
+                    <p class="text-muted">Try adjusting your search criteria or browse all products.</p>
+                    <a asp-action="Index" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-2"></i>View All Products
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+.product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+
+.list-group-item.active {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+
+.card-img-top {
+    overflow: hidden;
+}
+
+.card-img-top img {
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .card-img-top img {
+    transform: scale(1.05);
+}
+</style>

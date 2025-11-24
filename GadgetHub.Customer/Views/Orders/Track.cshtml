@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "Order Tracking";
+    var orderStatus = ViewBag.OrderStatus;
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-truck me-2"></i>Order Tracking Results
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (orderStatus != null)
+                    {
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 class="text-primary">Order #@orderStatus.OrderNumber</h5>
+                                <p class="text-muted mb-3">@orderStatus.StatusMessage</p>
+                                
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <strong>Status:</strong> @orderStatus.Status
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Estimated Delivery:</strong><br>
+                                        <span class="text-success">@orderStatus.EstimatedDelivery</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Last Updated:</strong><br>
+                                        <span class="text-muted">@orderStatus.LastUpdated</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-shipping-fast fa-3x text-primary mb-3"></i>
+                                        <h6>Order Status</h6>
+                                        <span class="badge bg-success fs-6">@orderStatus.Status</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="text-center">
+                            <a asp-action="Index" class="btn btn-secondary me-2">
+                                <i class="fas fa-arrow-left me-1"></i>Track Another Order
+                            </a>
+                            <a href="mailto:support@gadgethub.com" class="btn btn-outline-primary">
+                                <i class="fas fa-envelope me-1"></i>Contact Support
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Order not found. Please check your order number and try again.
+                        </div>
+                        
+                        <div class="text-center">
+                            <a asp-action="Index" class="btn btn-primary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Order Tracking
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

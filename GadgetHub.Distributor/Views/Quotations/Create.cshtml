@@ -1,0 +1,164 @@
+@model GadgetHub.Shared.Models.Quotation
+@{
+    ViewData["Title"] = "Create Quotation";
+    var quotationRequest = ViewBag.QuotationRequest as GadgetHub.Shared.Models.QuotationRequest;
+    var order = ViewBag.Order as GadgetHub.Shared.Models.Order;
+    var distributor = ViewBag.Distributor as GadgetHub.Shared.Models.Distributor;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Create Quotation</h1>
+            <p class="text-muted">Submit a quotation for the customer's request</p>
+        </div>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Quotations
+        </a>
+    </div>
+
+    @if (quotationRequest != null && order != null)
+    {
+        <div class="row">
+            <!-- Order Details -->
+            <div class="col-lg-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Order Details</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <strong>Order Number:</strong>
+                            <span class="text-primary">@order.OrderNumber</span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Customer:</strong>
+                            <span>@order.Customer?.FullName</span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Total Amount:</strong>
+                            <span class="text-success">$@order.TotalAmount.ToString("F2")</span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Request Date:</strong>
+                            <span>@quotationRequest.RequestDate.ToString("MMM dd, yyyy")</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(order.Notes))
+                        {
+                            <div class="mb-3">
+                                <strong>Notes:</strong>
+                                <span>@order.Notes</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Distributor Info -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-info">Distributor Info</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <strong>Name:</strong>
+                            <span>@distributor?.Name</span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Contact:</strong>
+                            <span>@distributor?.ContactPerson</span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Email:</strong>
+                            <span>@distributor?.Email</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quotation Form -->
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-success">Quotation Details</h6>
+                    </div>
+                    <div class="card-body">
+                        <form asp-action="Create" method="post">
+                            <input type="hidden" name="quotationRequestId" value="@quotationRequest.Id" />
+                            
+                            <div class="mb-3">
+                                <label asp-for="Notes" class="form-label">Quotation Notes</label>
+                                <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Enter any additional notes or terms for this quotation..."></textarea>
+                                <span asp-validation-for="Notes" class="text-danger"></span>
+                            </div>
+
+                            <!-- Order Items -->
+                            <div class="mb-4">
+                                <h6 class="font-weight-bold text-dark mb-3">Order Items</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Product</th>
+                                                <th>Brand</th>
+                                                <th>Quantity</th>
+                                                <th>Unit Price</th>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in order.OrderItems)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <strong>@item.Product.Name</strong>
+                                                        @if (!string.IsNullOrEmpty(item.Product.Description))
+                                                        {
+                                                            <br /><small class="text-muted">@item.Product.Description</small>
+                                                        }
+                                                    </td>
+                                                    <td>@item.Product.Brand</td>
+                                                    <td>@item.Quantity</td>
+                                                    <td>$@item.UnitPrice.ToString("F2")</td>
+                                                    <td class="text-success">$@item.TotalPrice.ToString("F2")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                        <tfoot class="table-light">
+                                            <tr>
+                                                <td colspan="4" class="text-end"><strong>Total Amount:</strong></td>
+                                                <td class="text-success"><strong>$@order.TotalAmount.ToString("F2")</strong></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a asp-action="Index" class="btn btn-secondary">
+                                    <i class="fas fa-times me-1"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-success" onclick="return confirm('Are you sure you want to submit this quotation?')">
+                                    <i class="fas fa-check me-1"></i>Submit Quotation
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Quotation request not found or invalid.
+        </div>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Quotations
+        </a>
+    }
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 
