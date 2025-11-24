@@ -1,6 +1,16 @@
 # GadgetHub - Complete E-commerce Platform
 
+[![GitHub stars](https://img.shields.io/github/stars/amika2005/GadgetHub?style=social)](https://github.com/amika2005/GadgetHub/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/amika2005/GadgetHub?style=social)](https://github.com/amika2005/GadgetHub/network)
+[![GitHub issues](https://img.shields.io/github/issues/amika2005/GadgetHub)](https://github.com/amika2005/GadgetHub/issues)
+[![.NET](https://img.shields.io/badge/.NET-8.0-purple.svg)](https://dotnet.microsoft.com/)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A comprehensive e-commerce platform built with ASP.NET Core that connects customers, distributors, and administrators through a modern web interface.
+
+## 🌐 Repository
+
+**GitHub URL**: https://github.com/amika2005/GadgetHub
 
 ## 🚀 Features
 
